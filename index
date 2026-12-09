@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Agente Perspectivacontece</title>
+<style>
+:root{
+  --bg:#0f1115; --bg2:#171a21; --bg3:#1e232d; --line:#2a3140; --txt:#e8ecf3; --muted:#9aa6b8;
+  --accent:#4da3ff; --ok:#3ccb7f; --warn:#f2b84b; --bad:#f06a6a; --chip:#232938;
+  --shadow:0 8px 24px rgba(0,0,0,.25); --r:14px;
+}
+[data-tema="claro"]{
+  --bg:#f5f7fb; --bg2:#ffffff; --bg3:#eef2f8; --line:#d8e0ec; --txt:#182033; --muted:#5f6f86;
+  --accent:#1f6feb; --chip:#eef3fb; --shadow:0 8px 24px rgba(20,30,50,.08);
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+.topo{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 0 18px}
+.marca{display:flex;gap:14px;align-items:center}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#2f7df6,#59c2ff);display:grid;place-items:center;font-weight:800;color:white;box-shadow:var(--shadow)}
+h1{margin:0;font-size:28px;line-height:1.1}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg2);padding:10px 14px;border-radius:10px;color:var(--txt)}
+.btn:hover{border-color:#4a5872}
+.btn.principal{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.perigo{color:var(--bad)}
+.btn.peq{padding:6px 10px;font-size:13px}
+.pill{background:var(--chip);border:1px solid var(--line);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:13px}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.aba{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.aba.activa{background:var(--bg2);color:var(--txt);border-color:#3a465a}
+.painel{display:none}.painel.activo{display:block}
+.barra{display:grid;grid-template-columns:1.4fr repeat(3,minmax(120px,1fr)) auto;gap:10px;margin-bottom:16px}
+.campo{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--txt)}
+.campo::placeholder{color:#7f8a9b}
+@media (max-width:900px){.barra{grid-template-columns:1fr 1fr}.barra .largo{grid-column:1/-1}}
+@media (max-width:600px){.barra{grid-template-columns:1fr} h1{font-size:24px}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:120px}
+.stat .n{font-size:24px;font-weight:800}.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+.lista{display:grid;gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card-topo{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.score{min-width:52px;text-align:center}
+.score .n{font-size:28px;font-weight:800;color:var(--accent);line-height:1}
+.score .d{font-size:12px;color:var(--muted)}
+.card h3{margin:0 0 6px;font-size:18px;line-height:1.3}
+.meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.meta b{color:var(--txt);font-weight:600}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:12px;padding:5px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+.tag.alto{color:#7fdca7;border-color:#2d6a4a;background:rgba(60,203,127,.08)}
+.tag.medio{color:#ffd37a;border-color:#7a5a1f;background:rgba(242,184,75,.08)}
+.tag.baixo{color:#c2cad8}
+.tag.prazo{color:#ffb3a8;border-color:#7a3a35;background:rgba(240,106,106,.08)}
+.desc{margin:8px 0 0;color:#cfd7e5;line-height:1.5;font-size:14px}
+[data-tema="claro"] .desc{color:#3e4d63}
+.card-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.link{color:var(--accent);text-decoration:none;font-weight:600}
+.link:hover{text-decoration:underline}
+.vazio{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;background:var(--bg2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.box h2{margin:0 0 12px;font-size:18px}
+.form{display:grid;gap:10px}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.linha2{grid-template-columns:1fr}}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela th,.tabela td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tabela th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.muted{color:var(--muted)}
+.aviso{padding:12px 14px;border-radius:10px;background:rgba(77,163,255,.08);border:1px solid rgba(77,163,255,.25);color:var(--txt);margin-bottom:14px;font-size:14px}
+.rodape{margin-top:24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <div class="marca">
+      <div class="logo">PC</div>
+      <div>
+        <h1>Agente Perspectivacontece</h1>
+        <p class="sub">Oportunidades SST em Portugal — versão web local (Safari/iPad)</p>
+      </div>
+    </div>
+    <div class="acoes">
+      <span class="pill" id="estado-pill">dados locais neste navegador</span>
+      <button class="btn" id="btn-tema" title="Mudar tema">🌙</button>
+      <button class="btn" id="btn-exportar-json">Exportar JSON</button>
+      <button class="btn" id="btn-exportar">Exportar CSV</button>
+      <button class="btn perigo" id="btn-apagar-tudo">Apagar dados</button>
+    </div>
+  </header>
+
+  <nav class="abas" id="abas">
+    <button class="aba activa" data-aba="oportunidades">Oportunidades</button>
+    <button class="aba" data-aba="empresas">Empresas para captar</button>
+    <button class="aba" data-aba="radar">Radar legal</button>
+    <button class="aba" data-aba="concorrencia">Concorrência</button>
+    <button class="aba" data-aba="leitor">Leitor de documentos</button>
+    <button class="aba" data-aba="conteudos">Conteúdos</button>
+  </nav>
+
+  <section class="painel activo" id="painel-oportunidades">
+    <div class="stats">
+      <div class="stat"><div class="n" id="st-total">0</div><div class="l">Oportunidades</div></div>
+      <div class="stat"><div class="n" id="st-altas">0</div><div class="l">Potencial alto</div></div>
+      <div class="stat"><div class="n" id="st-prazo">0</div><div class="l">Com prazo</div></div>
+      <div class="stat"><div class="n" id="st-ganhos">0</div><div class="l">Marcadas ganho</div></div>
+    </div>
+    <div class="aviso" id="aviso-scan">A app é local (funciona no Safari/iPad). Use “Pesquisar DR” para tentar recolher avisos reais do Diário da República (requer Internet; usa um proxy CORS público). Também pode adicionar oportunidades manualmente.</div>
+    <div class="barra">
+      <input class="campo largo" id="q" placeholder="Procurar por título, entidade ou palavra-chave…">
+      <select class="campo" id="f-cat">
+        <option value="">Todas as categorias</option>
+        <option value="contratacao">Contratação pública</option>
+        <option value="legislacao">Legislação</option>
+        <option value="apoio">Apoios / programas</option>
+      </select>
+      <select class="campo" id="f-pot">
+        <option value="">Todo o potencial</option>
+        <option value="alto">Alto</option>
+        <option value="medio">Médio</option>
+        <option value="baixo">Baixo</option>
+      </select>
+      <select class="campo" id="f-estado">
+        <option value="">Todos os estados</option>
+        <option value="novo">Novo</option>
+        <option value="ganho">Ganho</option>
+        <option value="perdido">Perdido</option>
+      </select>
+      <button class="btn" id="btn-limpar">Limpar</button>
+    </div>
+    <div class="card-acoes" style="margin:0 0 14px">
+      <button class="btn principal" id="btn-scan">Pesquisar DR (real)</button>
+      <button class="btn" id="btn-add-oportunidade">+ Adicionar oportunidade</button>
+      <button class="btn" id="btn-importar">Importar JSON</button>
+      <span class="muted" id="scan-msg"></span>
+    </div>
+    <div class="box" id="form-oportunidade" style="display:none;margin-bottom:14px">
+      <h2>Nova oportunidade</h2>
+      <div class="form">
+        <input class="campo" id="o-titulo" placeholder="Título *">
+        <div class="linha2">
+          <input class="campo" id="o-entidade" placeholder="Entidade">
+          <input class="campo" id="o-url" placeholder="URL oficial">
+        </div>
+        <div class="linha2">
+          <select class="campo" id="o-cat"><option value="contratacao">Contratação pública</option><option value="legislacao">Legislação</option><option value="apoio">Apoio / programa</option></select>
+          <select class="campo" id="o-pot"><option value="alto">Potencial alto</option><option value="medio" selected>Potencial médio</option><option value="baixo">Potencial baixo</option></select>
+        </div>
+        <div class="linha2">
+          <input class="campo" id="o-prazo" type="date" placeholder="Prazo">
+          <input class="campo" id="o-score" type="number" min="0" max="100" value="50" placeholder="Score 0-100">
+        </div>
+        <textarea class="campo" id="o-nota" rows="3" placeholder="Nota / ação sugerida"></textarea>
+        <div class="card-acoes"><button class="btn principal" id="btn-guardar-o">Guardar</button><button class="btn" id="btn-cancelar-o">Cancelar</button></div>
+      </div>
+    </div>
+    <input type="file" id="importar-ficheiro" accept=".json" style="display:none">
+    <div class="lista" id="lista-oportunidades"></div>
+  </section>
+
+  <section class="painel" id="painel-empresas">
+    <div class="grid2">
+      <div class="box">
+        <h2>Adicionar empresa à mão</h2>
+        <div class="form">
+          <input class="campo" id="e-nome" placeholder="Nome da empresa *">
+          <div class="linha2">
+            <input class="campo" id="e-setor" placeholder="Setor (ex.: construção)">
+            <input class="campo" id="e-local" placeholder="Localidade / concelho">
+          </div>
+          <div class="linha2">
+            <input class="campo" id="e-email" placeholder="Email" type="email">
+            <input class="campo" id="e-tel" placeholder="Telefone">
+          </div>
+          <input class="campo" id="e-site" placeholder="Website">
+          <input class="campo" id="e-notas" placeholder="Notas">
+          <div class="card-acoes">
+            <button class="btn principal" id="btn-add-empresa">Guardar empresa</button>
+            <span class="muted" id="e-msg"></span>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Carteira (<span id="n-empresas">0</span>)</h2>
+        <div class="aviso">Os dados ficam guardados apenas neste navegador (localStorage). Use “Exportar CSV” para levar a carteira.</div>
+        <input class="campo" id="e-q" placeholder="Filtrar empresas…" style="margin-bottom:10px">
+        <div style="overflow:auto;max-width:100%">
+          <table class="tabela" id="t-empresas">
+            <thead><tr><th>Nome</th><th>Setor</th><th>Localidade</th><th>Contacto</th><th></th></tr></thead>
+            <tbody id="tb-empresas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel" id="painel-radar">
+    <div class="aviso"><strong>Radar legal.</strong> Aqui ficam alterações/avisos legislativos relevantes para SST. Pode adicionar itens manualmente (na versão completa isto é alimentado pelo Diário da República).</div>
+    <div class="box" style="margin-bottom:16px">
+      <h2>Adicionar diploma/aviso</h2>
+      <div class="form">
+        <input class="campo" id="r-ref" placeholder="Referência (ex.: Lei n.º X/2026)">
+        <input class="campo" id="r-titulo" placeholder="Título / assunto">
+        <textarea class="campo" id="r-nota" rows="3" placeholder="O que muda / ação recomendada"></textarea>
+        <div class="linha2">
+          <input class="campo" id="r-url" placeholder="URL oficial">
+          <button class="btn principal" id="btn-add-radar">Guardar no radar</button>
+        </div>
+      </div>
+    </div>
+    <div class="lista" id="lista-radar"></div>
+  </section>
+
+  <section class="painel" id="painel-concorrencia">
+    <div class="grid2">
+      <div class="box">
+        <h2>Registar concorrente</h2>
+        <div class="form">
+          <input class="campo" id="c-nome" placeholder="Nome do concorrente">
+          <input class="campo" id="c-site" placeholder="Website (https://...)">
+          <input class="campo" id="c-zona" placeholder="Zona / concelho">
+          <textarea class="campo" id="c-nota" rows="3" placeholder="Serviços, posicionamento, lacunas observadas"></textarea>
+          <button class="btn principal" id="btn-add-conc">Guardar concorrente</button>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Concorrentes registados</h2>
+        <div class="lista" id="lista-concorrencia"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel" id="painel-leitor">
+    <div class="grid2">
+      <div class="box">
+        <h2>Leitor de documentos (local)</h2>
+        <p class="muted" style="margin-top:0">Extrai texto de um ficheiro <b>.txt/.md</b> no seu dispositivo e deteta datas, valores em euros e referências legais. Nada é enviado para servidor.</p>
+        <input class="campo" id="l-ficheiro" type="file" accept=".txt,.md,.csv,.log,.html">
+        <div class="card-acoes">
+          <button class="btn principal" id="btn-ler">Analisar ficheiro</button>
+          <span class="muted" id="l-msg"></span>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Resultado</h2>
+        <div id="l-out" class="muted">Sem análise ainda.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel" id="painel-conteudos">
+    <div class="grid2">
+      <div class="box">
+        <h2>Gerador de conteúdos (modelo)</h2>
+        <p class="muted" style="margin-top:0">Gera rascunhos locais a partir de uma fonte/tema. Sem IA externa: usa modelos prontos que pode editar.</p>
+        <input class="campo" id="k-tema" placeholder="Tema (ex.: Revisão anual das medidas de autoproteção)">
+        <textarea class="campo" id="k-fonte" rows="6" placeholder="Fonte / notas (cole aqui o texto base)"></textarea>
+        <button class="btn principal" id="btn-gerar">Gerar rascunhos</button>
+      </div>
+      <div class="box">
+        <h2>Rascunhos</h2>
+        <div id="k-out" class="lista"><div class="vazio">Os rascunhos aparecem aqui.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <span>Perspectivacontece — Consultoria e Formação de Segurança no Trabalho (PT / Açores / Madeira).</span>
+    <span>Funciona offline no Safari. Dados guardados neste dispositivo.</span>
+  </footer>
+</div>
+
+<script>
+const CHAVE = 'agente_pc_web_v1';
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const hoje = () => new Date().toISOString().slice(0,10);
+const uid = () => Math.random().toString(36).slice(2,10);
+
+function carga() {
+  try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; }
+}
+function guarda() { localStorage.setItem(CHAVE, JSON.stringify(state)); render(); }
+
+const exemplos = {
+  oportunidades: [],
+  empresas: [],
+  radar: [],
+  concorrencia: [],
+  conteudos: []
+};
+
+let state = carga() || { oportunidades: [], empresas: [], radar: [], concorrencia: [], conteudos: [], tema: 'auto' };
+
+function temaEfectivo() {
+  if (state.tema === 'claro' || state.tema === 'escuro') return state.tema;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+}
+function aplicarTema() {
+  const t = temaEfectivo();
+  document.documentElement.dataset.tema = t;
+  $('#btn-tema').textContent = t === 'escuro' ? '🌙' : '☀️';
+  $('#btn-tema').title = state.tema === 'auto' ? `Tema automático (${t})` : `Tema: ${t}`;
+}
+$('#btn-tema').onclick = () => { const t = temaEfectivo(); state.tema = t === 'escuro' ? 'claro' : 'escuro'; guarda(); aplicarTema(); };
+window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if(state.tema==='auto'){ aplicarTema(); render(); } });
+
+// Abas
+$$('.aba').forEach((b) => b.addEventListener('click', () => {
+  $$('.aba').forEach(x => x.classList.remove('activa'));
+  $$('.painel').forEach(x => x.classList.remove('activo'));
+  b.classList.add('activa');
+  $('#painel-' + b.dataset.aba).classList.add('activo');
+}));
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function fmtData(iso){ if(!iso) return ''; const d=new Date(iso+'T00:00:00'); return isNaN(d)?iso:d.toLocaleDateString('pt-PT'); }
+function diasAte(iso){ if(!iso) return null; const d=new Date(iso+'T23:59:59'); if(isNaN(d)) return null; return Math.ceil((d-Date.now())/86400000); }
+
+function renderOportunidades() {
+  const q = $('#q').value.trim().toLowerCase();
+  const cat = $('#f-cat').value, pot = $('#f-pot').value, est = $('#f-estado').value;
+  let itens = state.oportunidades.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+  if (q) itens = itens.filter(o => [o.titulo,o.entidade,o.nota,o.origem].join(' ').toLowerCase().includes(q));
+  if (cat) itens = itens.filter(o => o.categoria === cat);
+  if (pot) itens = itens.filter(o => o.potencial === pot);
+  if (est) itens = itens.filter(o => o.estado === est);
+
+  $('#st-total').textContent = state.oportunidades.length;
+  $('#st-altas').textContent = state.oportunidades.filter(o=>o.potencial==='alto').length;
+  $('#st-prazo').textContent = state.oportunidades.filter(o=>o.prazo).length;
+  $('#st-ganhos').textContent = state.oportunidades.filter(o=>o.estado==='ganho').length;
+
+  const el = $('#lista-oportunidades');
+  if (!itens.length) { el.innerHTML = '<div class="vazio">Sem oportunidades. Clique em “Pesquisar DR (real)”, adicione manualmente, ou importe um JSON.</div>'; return; }
+  el.innerHTML = itens.map(o => {
+    const dias = diasAte(o.prazo);
+    const prazoTag = o.prazo ? `<span class="tag ${dias!==null && dias<=7?'prazo':''}">${dias===null? 'Prazo: '+fmtData(o.prazo) : dias<0 ? 'Prazo expirado ('+fmtData(o.prazo)+')' : 'Faltam '+dias+' dia'+(dias===1?'':'s')+' — '+fmtData(o.prazo)}</span>` : '';
+    const catLbl = ({contratacao:'Contratação pública', legislacao:'Legislação', apoio:'Apoio / programa'})[o.categoria] || o.categoria || 'Outro';
+    return `<article class="card">
+      <div class="card-topo">
+        <div style="flex:1">
+          <h3>${esc(o.titulo)}</h3>
+          <div class="meta">
+            ${o.entidade?`<span>Entidade: <b>${esc(o.entidade)}</b></span>`:''}
+            ${o.publicado?`<span>Publicado: <b>${fmtData(o.publicado)}</b></span>`:''}
+            <span>Fonte: <b>${esc(o.origem||'—')}</b></span>
+          </div>
+        </div>
+        <div class="score"><div class="n">${Number(o.score||0)}</div><div class="d">/100</div></div>
+      </div>
+      <div class="tags">
+        <span class="tag">${esc(catLbl)}</span>
+        <span class="tag ${esc(o.potencial||'baixo')}">potencial ${esc(o.potencial||'baixo')}</span>
+        ${prazoTag}
+        ${o.estado && o.estado!=='novo' ? `<span class="tag ${o.estado==='ganho'?'alto':'prazo'}">${esc(o.estado)}</span>`:''}
+      </div>
+      ${o.nota?`<p class="desc">${esc(o.nota)}</p>`:''}
+      <div class="card-acoes">
+        <a class="link" href="${esc(o.url||'#')}" target="_blank" rel="noopener">Abrir fonte oficial ↗</a>
+        <button class="btn peq" data-act="ganho" data-id="${o.id}">✓ Ganho</button>
+        <button class="btn peq" data-act="perdido" data-id="${o.id}">✗ Perdido</button>
+        <button class="btn peq perigo" data-act="apagar-o" data-id="${o.id}">Apagar</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  el.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.id, act = btn.dataset.act;
+    const o = state.oportunidades.find(x=>x.id===id); if(!o) return;
+    if (act==='apagar-o') { state.oportunidades = state.oportunidades.filter(x=>x.id!==id); }
+    else { o.estado = (o.estado===act ? 'novo' : act); }
+    guarda();
+  });
+}
+['q','f-cat','f-pot','f-estado'].forEach(id => { const el=$('#'+id); el.addEventListener('input', renderOportunidades); el.addEventListener('change', renderOportunidades); });
+$('#btn-limpar').onclick = () => { $('#q').value=''; $('#f-cat').value=''; $('#f-pot').value=''; $('#f-estado').value=''; renderOportunidades(); };
+
+function renderEmpresas() {
+  const q = $('#e-q').value.trim().toLowerCase();
+  const itens = state.empresas.filter(e => !q || [e.nome,e.setor,e.localidade,e.email,e.telefone].join(' ').toLowerCase().includes(q));
+  $('#n-empresas').textContent = state.empresas.length;
+  const tb = $('#tb-empresas');
+  if (!itens.length) { tb.innerHTML = '<tr><td colspan="5" class="muted">Sem empresas.</td></tr>'; return; }
+  tb.innerHTML = itens.map(e => `<tr>
+    <td><b>${esc(e.nome)}</b>${e.website?`<div><a class="link" href="${esc(e.website)}" target="_blank" rel="noopener">site</a></div>`:''}</td>
+    <td>${esc(e.setor||'')}</td>
+    <td>${esc(e.localidade||'')}</td>
+    <td>${esc(e.email||'')}${e.email&&e.telefone?'<br>':''}${esc(e.telefone||'')}</td>
+    <td><button class="btn peq perigo" data-del-emp="${e.id}">Apagar</button></td>
+  </tr>`).join('');
+  tb.querySelectorAll('[data-del-emp]').forEach(b => b.onclick = () => { state.empresas = state.empresas.filter(x=>x.id!==b.dataset.delEmp); guarda(); });
+}
+$('#btn-add-empresa').onclick = () => {
+  const nome = $('#e-nome').value.trim();
+  if (!nome) { $('#e-msg').textContent = 'Nome obrigatório.'; return; }
+  state.empresas.unshift({id:uid(), nome, setor:$('#e-setor').value.trim(), localidade:$('#e-local').value.trim(), email:$('#e-email').value.trim(), telefone:$('#e-tel').value.trim(), website:$('#e-site').value.trim(), notas:$('#e-notas').value.trim()});
+  ['e-nome','e-setor','e-local','e-email','e-tel','e-site','e-notas'].forEach(id=>$('#'+id).value='');
+  $('#e-msg').textContent = 'Guardada.'; setTimeout(()=>$('#e-msg').textContent='',1500);
+  guarda();
+};
+$('#e-q').addEventListener('input', renderEmpresas);
+
+function renderRadar() {
+  const el = $('#lista-radar');
+  if (!state.radar.length) { el.innerHTML = '<div class="vazio">Sem itens no radar.</div>'; return; }
+  el.innerHTML = state.radar.map(r => `<article class="card">
+    <h3>${esc(r.ref || 'Diploma')}</h3>
+    <div class="meta"><span><b>${esc(r.titulo||'')}</b></span>${r.data?`<span>${fmtData(r.data)}</span>`:''}</div>
+    ${r.nota?`<p class="desc">${esc(r.nota)}</p>`:''}
+    <div class="card-acoes">
+      ${r.url?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir fonte oficial ↗</a>`:''}
+      <button class="btn peq perigo" data-del-radar="${r.id}">Apagar</button>
+    </div>
+  </article>`).join('');
+  el.querySelectorAll('[data-del-radar]').forEach(b => b.onclick = () => { state.radar = state.radar.filter(x=>x.id!==b.dataset.delRadar); guarda(); });
+}
+$('#btn-add-radar').onclick = () => {
+  const ref = $('#r-ref').value.trim(); const titulo = $('#r-titulo').value.trim();
+  if (!ref && !titulo) return;
+  state.radar.unshift({id:uid(), ref, titulo, nota:$('#r-nota').value.trim(), url:$('#r-url').value.trim(), data:hoje()});
+  ['r-ref','r-titulo','r-nota','r-url'].forEach(id=>$('#'+id).value=''); guarda();
+};
+
+function renderConc() {
+  const el = $('#lista-concorrencia');
+  if (!state.concorrencia.length) { el.innerHTML = '<div class="vazio">Sem concorrentes registados.</div>'; return; }
+  el.innerHTML = state.concorrencia.map(c => `<article class="card">
+    <h3>${esc(c.nome||'Concorrente')}</h3>
+    <div class="meta">${c.zona?`<span>Zona: <b>${esc(c.zona)}</b></span>`:''}${c.site?`<a class="link" href="${esc(c.site)}" target="_blank" rel="noopener">${esc(c.site)}</a>`:''}</div>
+    ${c.nota?`<p class="desc">${esc(c.nota)}</p>`:''}
+    <div class="card-acoes"><button class="btn peq perigo" data-del-c="${c.id}">Apagar</button></div>
+  </article>`).join('');
+  el.querySelectorAll('[data-del-c]').forEach(b => b.onclick = () => { state.concorrencia = state.concorrencia.filter(x=>x.id!==b.dataset.delC); guarda(); });
+}
+$('#btn-add-conc').onclick = () => {
+  const nome = $('#c-nome').value.trim(); if(!nome) return;
+  state.concorrencia.unshift({id:uid(), nome, site:$('#c-site').value.trim(), zona:$('#c-zona').value.trim(), nota:$('#c-nota').value.trim()});
+  ['c-nome','c-site','c-zona','c-nota'].forEach(id=>$('#'+id).value=''); guarda();
+};
+
+// Leitor
+$('#btn-ler').onclick = async () => {
+  const f = $('#l-ficheiro').files && $('#l-ficheiro').files[0];
+  if (!f) { $('#l-msg').textContent = 'Escolha um ficheiro.'; return; }
+  $('#l-msg').textContent = 'A ler…';
+  const texto = await f.text();
+  const euros = Array.from(texto.matchAll(/(\d[\d\s.,]*)\s*(€|EUR)/gi)).map(m=>m[0].trim()).slice(0,20);
+  const datas = Array.from(texto.matchAll(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{2}[\/\-]\d{2})\b/g)).map(m=>m[0]).slice(0,20);
+  const leis = Array.from(texto.matchAll(/\b(Lei n\.º\s*[\d\/]+|Decreto-Lei n\.º\s*[\d\/]+|Portaria n\.º\s*[\d\/]+|DL\s*[\d\/]+)\b/gi)).map(m=>m[0]).slice(0,20);
+  const palavras = texto.toLowerCase().replace(/[^a-zà-ú0-9\s]/gi,' ').split(/\s+/).filter(w=>w.length>4);
+  const stop = new Set(['sobre','quando','depois','antes','ainda','muito','também','pode','devem','deverá','serão','deste','desta','todos','todas','entre','assim','pelos','pelas','foram','terá','seja','como','para','mais','menos']);
+  const freq = {};
+  for (const w of palavras) { if(!stop.has(w)) freq[w]=(freq[w]||0)+1; }
+  const top = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([w,n])=>`${w} (${n})`);
+  const excerto = texto.slice(0,1200).replace(/\s+/g,' ').trim();
+  $('#l-out').innerHTML = `
+    <div class="meta" style="margin-bottom:10px"><span>Ficheiro: <b>${esc(f.name)}</b></span><span>Tamanho: <b>${(f.size/1024).toFixed(1)} KB</b></span></div>
+    <p><b>Datas encontradas:</b> ${datas.length? esc(datas.join(', ')) : '<span class="muted">nenhuma</span>'}</p>
+    <p><b>Valores (€):</b> ${euros.length? esc(euros.join(', ')) : '<span class="muted">nenhum</span>'}</p>
+    <p><b>Referências legais:</b> ${leis.length? esc(leis.join(', ')) : '<span class="muted">nenhuma</span>'}</p>
+    <p><b>Termos frequentes:</b> ${top.length? esc(top.join(', ')) : '<span class="muted">—</span>'}</p>
+    <p><b>Excerto:</b></p><p class="desc" style="white-space:pre-wrap">${esc(excerto)}${texto.length>1200?'…':''}</p>`;
+  $('#l-msg').textContent = 'Concluído.';
+};
+
+// Conteúdos
+function cardRascunho(titulo, texto) {
+  return `<article class="card"><h3>${esc(titulo)}</h3><p class="desc" style="white-space:pre-wrap">${esc(texto)}</p>
+    <div class="card-acoes"><button class="btn peq" data-copy="${esc(texto)}">Copiar</button></div></article>`;
+}
+$('#btn-gerar').onclick = () => {
+  const tema = $('#k-tema').value.trim() || 'Segurança e Saúde no Trabalho';
+  const fonte = $('#k-fonte').value.trim() || 'Sem fonte adicional.';
+  const blocos = [
+    ['Post LinkedIn', `Tema: ${tema}\n\n${tema} não é apenas cumprimento legal — é proteção real de pessoas e equipas.\n\nPonto-chave: ${fonte.slice(0,220)}${fonte.length>220?'…':''}\n\nNa Perspectivacontece ajudamos empresas a transformar obrigação em prática segura.\n\n#SST #SegurancaNoTrabalho #Perspectivacontece`],
+    ['Email curto a cliente', `Assunto: ${tema}\n\nBom dia,\n\nPartilhamos uma nota rápida sobre "${tema}".\nResumo: ${fonte.slice(0,260)}${fonte.length>260?'…':''}\n\nSe fizer sentido, podemos rever o impacto no vosso contexto e definir próximos passos.\n\nCumprimentos,\nPerspectivacontece`],
+    ['Nota técnica interna', `NOTA TÉCNICA — ${tema}\nData: ${fmtData(hoje())}\n\n1. Contexto\n${fonte}\n\n2. Impacto esperado\n- Rever procedimentos aplicáveis\n- Confirmar responsabilidades e prazos\n- Registar evidências\n\n3. Ação recomendada\nValidar com o cliente e atualizar documentação SST.`],
+  ];
+  $('#k-out').innerHTML = blocos.map(([t,x])=>cardRascunho(t,x)).join('');
+  $('#k-out').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copiado'; setTimeout(()=>b.textContent='Copiar',1200); }
+    catch { alert('Não foi possível copiar automaticamente.'); }
+  });
+};
+
+// Exportar
+function download(nome, conteudo, tipo) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+  a.download = nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function csvLinha(vals){ return vals.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(';'); }
+$('#btn-exportar').onclick = () => {
+  const linhas = [csvLinha(['tipo','nome/titulo','setor/categoria','localidade/entidade','email/prazo','telefone/url','notas'])];
+  state.empresas.forEach(e => linhas.push(csvLinha(['empresa',e.nome,e.setor,e.localidade,e.email,e.telefone,e.notas])));
+  state.oportunidades.forEach(o => linhas.push(csvLinha(['oportunidade',o.titulo,o.categoria,o.entidade,o.prazo,o.url,o.nota])));
+  download('agente-perspectivacontece.csv', '\uFEFF' + linhas.join('\n'), 'text/csv;charset=utf-8');
+};
+
+// Exportar/Importar/Apagar
+$('#btn-exportar-json').onclick = () => {
+  download('agente-perspectivacontece.json', JSON.stringify(state, null, 2), 'application/json');
+};
+$('#btn-importar').onclick = () => $('#importar-ficheiro').click();
+$('#importar-ficheiro').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!data || typeof data !== 'object') throw new Error('formato inválido');
+    for (const k of ['oportunidades','empresas','radar','concorrencia','conteudos']) if (Array.isArray(data[k])) state[k]=data[k];
+    guarda(); $('#scan-msg').textContent = 'JSON importado.';
+  } catch(err) { alert('Erro ao importar: ' + err.message); }
+  e.target.value='';
+});
+$('#btn-apagar-tudo').onclick = () => {
+  if (!confirm('Apagar todos os dados locais desta app?')) return;
+  state = { oportunidades: [], empresas: [], radar: [], concorrencia: [], conteudos: [], tema: state.tema || 'auto' };
+  guarda(); $('#scan-msg').textContent = 'Dados apagados.';
+};
+
+// Adicionar oportunidade manual
+const formO = $('#form-oportunidade');
+$('#btn-add-oportunidade').onclick = () => { formO.style.display = formO.style.display==='none'?'block':'none'; };
+$('#btn-cancelar-o').onclick = () => { formO.style.display='none'; };
+$('#btn-guardar-o').onclick = () => {
+  const titulo = $('#o-titulo').value.trim();
+  if (!titulo) { alert('Título obrigatório.'); return; }
+  const score = Math.max(0, Math.min(100, Number($('#o-score').value)||50));
+  const pot = $('#o-pot').value;
+  state.oportunidades.unshift({
+    id: uid(), score, titulo,
+    entidade: $('#o-entidade').value.trim(),
+    categoria: $('#o-cat').value,
+    origem: 'Manual',
+    potencial: pot,
+    prazo: $('#o-prazo').value || '',
+    publicado: hoje(),
+    estado: 'novo',
+    url: $('#o-url').value.trim() || 'https://diariodarepublica.pt',
+    nota: $('#o-nota').value.trim()
+  });
+  ['o-titulo','o-entidade','o-url','o-prazo','o-nota'].forEach(id=>$('#'+id).value='');
+  $('#o-score').value='50';
+  formO.style.display='none';
+  guarda();
+};
+
+// Pesquisa real (DR RSS via proxy CORS)
+const SST = [
+  'segurança no trabalho','seguranca no trabalho','saúde no trabalho','saude no trabalho','sst','higiene e segurança','higiene e seguranca',
+  'prevenção de riscos','prevencao de riscos','acidente de trabalho','formação segurança','formacao seguranca','equipamento de proteção','equipamento de proteccao',
+  'epi','avaliação de riscos','avaliacao de riscos','medicina no trabalho','ruído','ruido','ergonomia','psicossocial','incêndio','incendio','autoproteção','autoproteccao'
+];
+function pontuar(texto) {
+  const t = (texto||'').toLowerCase();
+  let s = 0; const hits=[];
+  for (const k of SST) { if (t.includes(k)) { s += 12; hits.push(k); } }
+  if (/concurso|aquisição|aquisicao|prestação de serviços|prestacao de servicos/.test(t)) s += 10;
+  if (/formação|formacao/.test(t)) s += 8;
+  if (/lei|decreto|portaria|regulamento/.test(t)) s += 5;
+  return {score: Math.min(100,s), hits: [...new Set(hits)].slice(0,4)};
+}
+function catPorTexto(t) {
+  const x=t.toLowerCase();
+  if (/lei|decreto|portaria|regulamento|despacho/.test(x)) return 'legislacao';
+  if (/aviso|concurso|aquisição|prestação|procedimento/.test(x)) return 'contratacao';
+  return 'apoio';
+}
+async function fetchTexto(url) {
+  const proxies = [
+    (u)=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    (u)=>'https://corsproxy.io/?url='+encodeURIComponent(u),
+  ];
+  let lastErr;
+  for (const p of proxies) {
+    try {
+      const opts = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? {signal: AbortSignal.timeout(15000)} : {};
+      const r = await fetch(p(url), opts);
+      if (!r.ok) throw new Error('HTTP '+r.status);
+      return await r.text();
+    } catch(e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Falha de rede');
+}
+function parseRSS(xmlText) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  const items = Array.from(doc.querySelectorAll('item'));
+  return items.map(it => {
+    const g = (tag) => (it.querySelector(tag)?.textContent || '').trim();
+    return { titulo: g('title'), link: g('link'), data: g('pubDate'), desc: g('description') };
+  });
+}
+$('#btn-scan').onclick = async () => {
+  const msg = $('#scan-msg');
+  const btn = $('#btn-scan');
+  btn.disabled = true; msg.textContent = 'A pesquisar Diário da República…';
+  try {
+    const feeds = [
+      {url:'https://files.dre.pt/rss/serie2.xml', origem:'DR Série II'},
+      {url:'https://files.dre.pt/rss/serie1.xml', origem:'DR Série I'},
+    ];
+    let adicionados = 0, vistos = 0;
+    for (const feed of feeds) {
+      msg.textContent = 'A ler ' + feed.origem + '…';
+      let xml;
+      try { xml = await fetchTexto(feed.url); } catch(e) { msg.textContent = 'Aviso: '+feed.origem+' indisponível ('+e.message+').'; continue; }
+      const itens = parseRSS(xml);
+      vistos += itens.length;
+      for (const it of itens) {
+        const texto = (it.titulo||'') + ' ' + (it.desc||'');
+        const {score, hits} = pontuar(texto);
+        const cat = catPorTexto(texto);
+        // guarda itens SST-relevantes; se feed for Série II guarda anúncios com score mínimo baixo também? melhor ser útil: score>=10 ou contratação com termos
+        const relevante = score >= 12 || (cat==='contratacao' && score>=10);
+        if (!relevante) continue;
+        const url = it.link || feed.url;
+        if (state.oportunidades.some(o => o.url === url && o.titulo === (it.titulo||url))) continue;
+        let publicado = '';
+        if (it.data) { const d=new Date(it.data); if(!isNaN(d)) publicado = d.toISOString().slice(0,10); }
+        state.oportunidades.unshift({
+          id: uid(), score, titulo: it.titulo || '(sem título)', entidade: '',
+          categoria: cat, origem: feed.origem,
+          potencial: score>=60?'alto':score>=30?'medio':'baixo',
+          prazo: '', publicado, estado:'novo', url,
+          nota: hits.length ? 'Termos detetados: ' + hits.join(', ') : 'Recolhido do feed oficial do DR.'
+        });
+        adicionados++;
+      }
+    }
+    guarda();
+    msg.textContent = `Concluído: ${vistos} itens vistos, ${adicionados} novos relevantes adicionados.`;
+  } catch (e) {
+    msg.textContent = 'Erro na pesquisa: ' + e.message + '. Pode adicionar manualmente.';
+  } finally { btn.disabled = false; }
+}
+
+function render(){ renderOportunidades(); renderEmpresas(); renderRadar(); renderConc(); }
+aplicarTema(); render();
+</script>
+</body>
+</html>
